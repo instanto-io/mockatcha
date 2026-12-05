@@ -63,8 +63,8 @@ example, imports, TeaVM dependencies, and Surefire configuration.
 - **A browser**, through TeaVM and its JUnit runner, for code that uses timers,
   the DOM, canvas, storage, or another browser API.
 - **Other JavaScript runtimes**, including edge runtimes. TeaVM code and its tests
-  can run in any JavaScript runtime that supports the APIs they use. Sarto Edge's
-  `MiniflareTestRunner` uses this to test edge services in Miniflare.
+  can run in any JavaScript runtime that supports the APIs they use, including
+  Miniflare.
 
 ## Explore the modules
 
