@@ -54,6 +54,7 @@
     <module>mockatcha-bdd</module>
     <module>mockatcha-examples</module>
     <module>mockatcha-gwt-tests</module>
+    <module>mockatcha-gwt-example</module>
   </modules>
 
   <dependencyManagement>

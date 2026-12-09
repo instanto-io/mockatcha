@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Carl Stainton
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The application's module: what GWT compiles for the browser. -->
+<module>
+  <inherits name="com.google.gwt.user.User"/>
+  <source path="client"/>
+</module>

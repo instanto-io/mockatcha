@@ -1,14 +1,16 @@
 # Mockatcha
 
-Mockatcha provides Mockito-style mocking through one API that runs in two
-places: a JVM test, and a test that TeaVM compiles. The API is the same in both.
-`mock`, `spy`, `when`, `verify`, the argument matchers, sessions and the JUnit
-rule behave alike, because both platforms call the same runtime.
+Mockatcha provides Mockito-style mocking through one API that runs in three
+places: a JVM test, a test that TeaVM compiles, and a GWT test. The API is the
+same in all of them. `mock`, `spy`, `when`, `verify`, the argument matchers and
+sessions behave alike, because every platform calls the same runtime.
 
 They differ only in how a mock is made. TeaVM compiles the whole program ahead
-of time, so Mockatcha generates each mock while TeaVM compiles the test. On a
-JVM it makes one when the test asks: an interface becomes a `Proxy`, and a class
-gets a subclass generated at that moment.
+of time, so Mockatcha generates each mock while TeaVM compiles the test. For GWT,
+Mockatcha's annotation processor writes each mock as source while javac compiles
+the test. On a JVM it makes one when the test asks: an interface becomes a
+`Proxy`, and a class gets a subclass generated at that moment. One jar serves all
+three.
 
 ## Write a first test
 
@@ -65,6 +67,9 @@ example, imports, TeaVM dependencies, and Surefire configuration.
 - **Other JavaScript runtimes**, including edge runtimes. TeaVM code and its tests
   can run in any JavaScript runtime that supports the APIs they use, including
   Miniflare.
+- **GWT**, for GWT applications: GWT compiles the test, which runs in a real
+  browser. Start with the [GWT example](mockatcha-gwt-example/README.md), then
+  [testing with GWT](docs/gwt.md).
 
 ## Explore the modules
 
@@ -73,6 +78,8 @@ example, imports, TeaVM dependencies, and Surefire configuration.
 | `mockatcha-core` | Mocks, spies, verification and lifecycle support. |
 | `mockatcha-bdd` | [BDD Given-When-Then scenarios, fluent expect assertions, call logs, and method spies](mockatcha-bdd/README.md). |
 | `mockatcha-examples` | [Executable examples](mockatcha-examples/README.md). |
+| `mockatcha-gwt-example` | [A GWT application tested in the browser, step by step](mockatcha-gwt-example/README.md). |
+| `mockatcha-gwt-tests` | Runs the core, BDD and example suites under GWT. Not published. |
 
 [Webapp Testkit](https://github.com/instanto-io/webapp-testkit) provides DOM
 queries and browser interactions; [Instanto TeaVM extensions](https://github.com/instanto-io/instanto-teavm)
@@ -93,6 +100,8 @@ chapter:
    doubles, safe spy setup, and BDD aliases.
 5. [Strictness and lifecycle](docs/strictness-and-lifecycle.md) — unused stubs,
    strict calls, JUnit rules, sessions, and reset operations.
+6. [Testing with GWT](docs/gwt.md) — dependencies, the annotation processor,
+   GWT modules, and what differs under GWT.
 
 ## Examples
 

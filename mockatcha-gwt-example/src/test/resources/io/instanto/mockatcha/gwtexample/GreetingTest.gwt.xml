@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Carl Stainton
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The tests' module: the application, Mockatcha, and the tests, which share its client package. -->
+<module>
+  <inherits name="io.instanto.mockatcha.gwtexample.Greeting"/>
+  <inherits name="io.instanto.mockatcha.Mockatcha"/>
+  <inherits name="io.instanto.mockatcha.bdd.MockatchaBdd"/>
+  <source path="client"/>
+</module>

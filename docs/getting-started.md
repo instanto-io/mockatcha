@@ -4,7 +4,8 @@
 
 A test using Mockatcha runs on a JVM or through TeaVM. The library API is the
 same either way, so the choice is about what the code under test needs, not
-about how you write the test.
+about how you write the test. GWT applications can use Mockatcha in a
+`GWTTestCase` too; [testing with GWT](gwt.md) covers that setup.
 
 Run it on a JVM for portable domain logic, algorithms, and state machines. A JVM
 test starts without compiling the program or launching a browser.

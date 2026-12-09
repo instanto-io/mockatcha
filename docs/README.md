@@ -14,6 +14,7 @@ standalone reference.
 | [3. Verification](verification.md) | Calls, invocation counts, order, exhaustive checks, diagnostics, and argument capture. |
 | [4. Mocks and spies](mocks-and-spies.md) | Interface and class mocks, partial doubles, spy setup, and BDD aliases. |
 | [5. Strictness and lifecycle](strictness-and-lifecycle.md) | Unused stubs, strict calls, rules, compatibility support, sessions, and reset operations. |
+| [6. Testing with GWT](gwt.md) | The annotation processor, GWT modules, `StrictGwtTestCase`, and what differs under GWT. |
 
 ## Browser testing modules
 
@@ -25,6 +26,9 @@ standalone reference.
 | JUnit rules for TeaVM (`io.instanto:instanto-teavm-extensions`) | Running ordinary JUnit `TestRule` fields and methods through TeaVM. |
 
 ## Examples
+
+The [GWT example](../mockatcha-gwt-example/README.md) tests a small GWT
+application in the browser, from dependencies to BDD scenarios.
 
 The [core examples guide](../mockatcha-examples/README.md) links to executable
 tests for stubbing, verification, spies, strict lifecycle support, and canvas
