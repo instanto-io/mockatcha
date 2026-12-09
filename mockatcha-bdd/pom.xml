@@ -61,9 +61,22 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <!-- MockatchaBdd.gwt.xml and the GWT replacement of BddPlatform. -->
+      <resource><directory>src/gwt/resources</directory></resource>
+      <!-- The portable sources GWT translates. -->
+      <resource>
+        <directory>src/main/java</directory>
+        <includes><include>**/*.java</include></includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
-        <!-- Portable code lives in src/main; each platform's own code in src/jre and src/teavm. -->
+        <!--
+          Portable code lives in src/main; each platform's own code in src/jre and src/teavm, and
+          GWT's in src/gwt/resources. One jar serves every platform.
+        -->
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
         <version>3.6.1</version>

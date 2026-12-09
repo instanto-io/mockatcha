@@ -44,6 +44,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
     <junit.version>4.13.2</junit.version>
+    <gwt.version>2.13.1</gwt.version>
+    <selenium.version>4.54.0</selenium.version>
     <mockatcha.test.browser>browser-chrome</mockatcha.test.browser>
   </properties>
 
@@ -51,6 +53,7 @@
     <module>mockatcha-core</module>
     <module>mockatcha-bdd</module>
     <module>mockatcha-examples</module>
+    <module>mockatcha-gwt-tests</module>
   </modules>
 
   <dependencyManagement>
@@ -99,6 +102,26 @@
         <groupId>junit</groupId>
         <artifactId>junit</artifactId>
         <version>${junit.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.gwtproject</groupId>
+        <artifactId>gwt-user</artifactId>
+        <version>${gwt.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.gwtproject</groupId>
+        <artifactId>gwt-dev</artifactId>
+        <version>${gwt.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.seleniumhq.selenium</groupId>
+        <artifactId>selenium-chrome-driver</artifactId>
+        <version>${selenium.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.seleniumhq.selenium</groupId>
+        <artifactId>selenium-firefox-driver</artifactId>
+        <version>${selenium.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

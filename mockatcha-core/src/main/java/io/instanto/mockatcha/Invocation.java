@@ -23,7 +23,10 @@ public final class Invocation {
     this.mock = Objects.requireNonNull(mock, "mock");
     this.method = Objects.requireNonNull(method, "method");
     Objects.requireNonNull(arguments, "arguments");
-    this.arguments = arguments.length == 0 ? MockRuntime.NO_ARGUMENTS : arguments.clone();
+    this.arguments =
+        arguments.length == 0
+            ? MockRuntime.NO_ARGUMENTS
+            : Arrays.copyOf(arguments, arguments.length);
     this.sequence = MockRuntime.nextSequence();
   }
 

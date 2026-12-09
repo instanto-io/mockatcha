@@ -6,9 +6,10 @@
 package io.instanto.mockatcha;
 
 import io.instanto.mockatcha.internal.MockRuntime;
+import io.instanto.mockatcha.internal.Platform;
 import io.instanto.mockatcha.internal.RegisteredMatcher;
 import java.util.Objects;
-import java.util.regex.Pattern;
+import java.util.function.Predicate;
 
 /**
  * Matchers that compare and combine, alongside the ones in {@link ArgumentMatchers}.
@@ -256,9 +257,9 @@ public final class AdditionalMatchers {
   /** Matches a string containing this regular expression. */
   public static String find(String regularExpression) {
     Objects.requireNonNull(regularExpression, "regularExpression");
-    Pattern pattern = Pattern.compile(regularExpression);
+    Predicate<CharSequence> found = Platform.finder(regularExpression);
     ArgumentMatchers.argThat(
-        argument -> argument instanceof String string && pattern.matcher(string).find(),
+        argument -> argument instanceof String string && found.test(string),
         "find(\"" + regularExpression + "\")");
     return null;
   }
@@ -360,7 +361,7 @@ public final class AdditionalMatchers {
     Objects.requireNonNull(bound, "value");
     ArgumentMatchers.argThat(
         argument -> {
-          if (!bound.getClass().isInstance(argument)) {
+          if (!Platform.isInstanceOfClassOf(bound, argument)) {
             return false;
           }
           @SuppressWarnings("unchecked")

@@ -5,6 +5,7 @@
  */
 package io.instanto.mockatcha.bdd;
 
+import io.instanto.mockatcha.internal.Platform;
 import java.util.Objects;
 
 /**
@@ -66,7 +67,7 @@ public final class ThrowingExpectation {
         throw new AssertionError(
             "Expected action to throw " + expectedType.getName() + ", but it completed normally");
       }
-      if (!expectedType.isInstance(thrown)) {
+      if (!Platform.isInstance(expectedType, thrown)) {
         throw new AssertionError(
             "Expected action to throw "
                 + expectedType.getName()
@@ -78,7 +79,7 @@ public final class ThrowingExpectation {
       }
       return (E) thrown;
     }
-    if (thrown != null && expectedType.isInstance(thrown)) {
+    if (thrown != null && Platform.isInstance(expectedType, thrown)) {
       throw new AssertionError(
           "Expected action not to throw " + expectedType.getName() + ", but it did", thrown);
     }

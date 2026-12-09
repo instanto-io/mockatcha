@@ -77,12 +77,56 @@
       <artifactId>junit</artifactId>
       <scope>provided</scope>
     </dependency>
+    <!--
+      GWT support (src/gwt) compiles against GWT, which a GWT build supplies. Only GWT's own
+      classes are needed, so nothing of GWT's reaches this module's tests or a consumer.
+    -->
+    <dependency>
+      <groupId>org.gwtproject</groupId>
+      <artifactId>gwt-user</artifactId>
+      <scope>provided</scope>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.gwtproject</groupId>
+      <artifactId>gwt-dev</artifactId>
+      <scope>provided</scope>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+    <!-- HeadlessBrowser opens GWT tests in a browser through WebDriver. -->
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-chrome-driver</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-firefox-driver</artifactId>
+      <scope>provided</scope>
+    </dependency>
   </dependencies>
 
   <build>
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <!-- Mockatcha.gwt.xml and the GWT replacement of Platform. -->
+      <resource><directory>src/gwt/resources</directory></resource>
+      <!-- The sources GWT translates: the portable code and StrictGwtTestCase. -->
+      <resource>
+        <directory>src/main/java</directory>
+        <includes><include>**/*.java</include></includes>
+      </resource>
+      <resource>
+        <directory>src/gwt/java</directory>
+        <includes><include>io/instanto/mockatcha/gwt/StrictGwtTestCase.java</include></includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
-        <!-- Portable code lives in src/main; each platform's own code in src/jre and src/teavm. -->
+        <!--
+          Portable code lives in src/main; each platform's own code in src/jre, src/teavm and
+          src/gwt. One jar serves every platform: GWT reads the sources and module file it carries.
+        -->
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>build-helper-maven-plugin</artifactId>
         <version>3.6.1</version>
@@ -95,6 +139,7 @@
               <sources>
                 <source>src/jre/java</source>
                 <source>src/teavm/java</source>
+                <source>src/gwt/java</source>
               </sources>
             </configuration>
           </execution>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Carl Stainton
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!--
+  Mockatcha for GWT tests. Inherit it in a test module and name
+  io.instanto.mockatcha.gwt.processor.MockatchaProcessor in the build's annotationProcessors.
+-->
+<module>
+  <inherits name="com.google.gwt.core.Core"/>
+  <inherits name="com.google.gwt.regexp.RegExp"/>
+
+  <source path="">
+    <include name="*.java"/>
+    <include name="internal/*.java"/>
+    <include name="spi/*.java"/>
+    <include name="gwt/StrictGwtTestCase.java"/>
+    <!-- What the annotation processor writes for types in the JDK's own packages. -->
+    <include name="generated/**"/>
+    <!-- JUnit 4 only; GWT tests extend StrictGwtTestCase or open a MockatchaSession. -->
+    <exclude name="MockatchaRule.java"/>
+    <exclude name="StrictTest.java"/>
+  </source>
+
+  <!-- Replaces the shared Platform, whose JVM and TeaVM bodies GWT cannot compile. -->
+  <super-source path="gwt-super"/>
+
+  <generate-with class="io.instanto.mockatcha.gwt.rebind.GeneratedIndexGenerator">
+    <when-type-is class="io.instanto.mockatcha.internal.GeneratedIndex"/>
+  </generate-with>
+</module>
