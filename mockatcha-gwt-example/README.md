@@ -169,6 +169,10 @@ run:
       <additionalClasspathElement>${project.build.directory}/generated-test-sources/test-annotations</additionalClasspathElement>
     </additionalClasspathElements>
     <useSystemClassLoader>false</useSystemClassLoader>
+    <environmentVariables>
+      <!-- Selenium Manager otherwise sends the Selenium project usage statistics. -->
+      <SE_AVOID_STATS>true</SE_AVOID_STATS>
+    </environmentVariables>
     <systemPropertyVariables>
       <gwt.args>-runStyle io.instanto.mockatcha.gwt.HeadlessBrowser:chrome -sourceLevel 17 -war ${project.build.directory}/gwt/www -workDir ${project.build.directory}/gwt/work</gwt.args>
     </systemPropertyVariables>
@@ -189,8 +193,9 @@ On a CI agent:
   them once.
 - The first run on an agent needs network access to fetch the driver. With the
   cache in place, `SE_OFFLINE=true` keeps Selenium Manager offline.
-- Selenium Manager sends anonymous usage statistics to the Selenium project.
-  `SE_AVOID_STATS=true` turns that off.
+- Selenium Manager sends anonymous usage statistics to the Selenium project
+  unless `SE_AVOID_STATS` is `true`. The Surefire configuration above sets it
+  for the tests, wherever they run.
 - To use one particular browser installation, name it after the kind:
   `HeadlessBrowser:chrome=/opt/chromium/chrome`.
 

@@ -164,6 +164,11 @@
             <additionalClasspathElement>${project.build.directory}/generated-test-sources/test-annotations</additionalClasspathElement>
           </additionalClasspathElements>
           <useSystemClassLoader>false</useSystemClassLoader>
+          <environmentVariables>
+            <!-- Selenium Manager, which finds the browser, otherwise sends the Selenium project
+                 anonymous usage statistics. -->
+            <SE_AVOID_STATS>true</SE_AVOID_STATS>
+          </environmentVariables>
           <argLine>-Xmx2g</argLine>
           <systemPropertyVariables>
             <gwt.args>-runStyle ${gwt.runStyle} -sourceLevel 17 -strict -logLevel WARN -war ${gwt.tests.work}/www -workDir ${gwt.tests.work}/work -gen ${gwt.tests.work}/gen</gwt.args>

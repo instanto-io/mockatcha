@@ -114,6 +114,11 @@
             <additionalClasspathElement>${project.build.directory}/generated-test-sources/test-annotations</additionalClasspathElement>
           </additionalClasspathElements>
           <useSystemClassLoader>false</useSystemClassLoader>
+          <environmentVariables>
+            <!-- Selenium Manager, which finds the browser, otherwise sends the Selenium project
+                 anonymous usage statistics. -->
+            <SE_AVOID_STATS>true</SE_AVOID_STATS>
+          </environmentVariables>
           <systemPropertyVariables>
             <gwt.args>-runStyle io.instanto.mockatcha.gwt.HeadlessBrowser:${gwt.browser} -sourceLevel 17 -war ${project.build.directory}/gwt/www -workDir ${project.build.directory}/gwt/work</gwt.args>
           </systemPropertyVariables>
