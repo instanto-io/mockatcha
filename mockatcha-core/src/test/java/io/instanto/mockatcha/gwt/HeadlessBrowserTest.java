@@ -63,10 +63,18 @@ public class HeadlessBrowserTest {
   @Test
   public void startsChromeHeadless() {
     Map<?, ?> chrome =
-        (Map<?, ?>) new Browser(Kind.CHROME, null).options().asMap().get("goog:chromeOptions");
+        (Map<?, ?>) new Browser(Kind.CHROME, null).options(false).asMap().get("goog:chromeOptions");
 
     assertEquals(List.of("--headless=new"), chrome.get("args"));
     assertFalse(chrome.containsKey("binary"));
+  }
+
+  @Test
+  public void startsChromeWithoutItsSandboxOnlyAsRoot() {
+    Map<?, ?> chrome =
+        (Map<?, ?>) new Browser(Kind.CHROME, null).options(true).asMap().get("goog:chromeOptions");
+
+    assertEquals(List.of("--headless=new", "--no-sandbox"), chrome.get("args"));
   }
 
   @Test
@@ -74,7 +82,7 @@ public class HeadlessBrowserTest {
     Map<?, ?> firefox =
         (Map<?, ?>)
             new Browser(Kind.FIREFOX, "/opt/firefox/firefox")
-                .options()
+                .options(true)
                 .asMap()
                 .get("moz:firefoxOptions");
 

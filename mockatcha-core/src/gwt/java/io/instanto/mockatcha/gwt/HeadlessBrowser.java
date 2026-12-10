@@ -37,6 +37,9 @@ import org.openqa.selenium.remote.AbstractDriverOptions;
  * executable after the kind: {@code chrome=/opt/chromium/chrome}. Chrome covers other Chromium
  * browsers given that way.
  *
+ * <p>Chrome will not start as root with its sandbox on, as in many CI containers, so when the
+ * tests run as root Chrome is started with {@code --no-sandbox}. Otherwise its sandbox stays on.
+ *
  * <p>Each browser is a new headless session with an empty profile, closed when the run ends.
  * Separate browsers with commas to run the tests in each. This needs Selenium's Chrome and Firefox
  * drivers, {@code org.seleniumhq.selenium:selenium-chrome-driver} and {@code
@@ -50,8 +53,12 @@ public final class HeadlessBrowser extends RunStyle {
   enum Kind {
     CHROME("chrome") {
       @Override
-      AbstractDriverOptions<?> options(String binary) {
+      AbstractDriverOptions<?> options(String binary, boolean asRoot) {
         ChromeOptions options = new ChromeOptions().addArguments("--headless=new");
+        if (asRoot) {
+          // Chrome refuses to start as root with its sandbox on.
+          options.addArguments("--no-sandbox");
+        }
         if (binary != null) {
           options.setBinary(binary);
         }
@@ -65,7 +72,7 @@ public final class HeadlessBrowser extends RunStyle {
     },
     FIREFOX("firefox") {
       @Override
-      AbstractDriverOptions<?> options(String binary) {
+      AbstractDriverOptions<?> options(String binary, boolean asRoot) {
         FirefoxOptions options = new FirefoxOptions().addArguments("-headless");
         if (binary != null) {
           options.setBinary(binary);
@@ -85,7 +92,7 @@ public final class HeadlessBrowser extends RunStyle {
       this.id = id;
     }
 
-    abstract AbstractDriverOptions<?> options(String binary);
+    abstract AbstractDriverOptions<?> options(String binary, boolean asRoot);
 
     abstract WebDriver start(AbstractDriverOptions<?> options);
 
@@ -130,7 +137,11 @@ public final class HeadlessBrowser extends RunStyle {
     }
 
     AbstractDriverOptions<?> options() {
-      return kind.options(binary);
+      return options("root".equals(System.getProperty("user.name")));
+    }
+
+    AbstractDriverOptions<?> options(boolean asRoot) {
+      return kind.options(binary, asRoot);
     }
 
     @Override
