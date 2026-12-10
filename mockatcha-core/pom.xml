@@ -12,7 +12,7 @@
 
   <artifactId>mockatcha-core</artifactId>
   <name>Mockatcha Core</name>
-  <description>Mocking for TeaVM tests, following Mockito's API, generated ahead of time.</description>
+  <description>Mockito-style mocking for Java tests on the JVM, in TeaVM and in GWT, with one API.</description>
 
   <dependencies>
         <!-- Keep before teavm-junit: includes the rule-aware runner and lifecycle fix. -->

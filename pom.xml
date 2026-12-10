@@ -17,7 +17,7 @@
   <packaging>pom</packaging>
 
   <name>Mockatcha</name>
-  <description>Mockito-like mocking for TeaVM and Java-based browser testing for web applications built with any stack.</description>
+  <description>Mockito-style mocking for Java tests on the JVM, in TeaVM and in GWT, with one API.</description>
   <url>https://github.com/instanto-io/mockatcha</url>
 
   <scm child.scm.connection.inherit.append.path="false"
