@@ -5,12 +5,12 @@ places: a JVM test, a test that TeaVM compiles, and a GWT test. The API is the
 same in all of them. `mock`, `spy`, `when`, `verify`, the argument matchers and
 sessions behave alike, because every platform calls the same runtime.
 
-They differ only in how a mock is made. TeaVM compiles the whole program ahead
-of time, so Mockatcha generates each mock while TeaVM compiles the test. For GWT,
-Mockatcha's annotation processor writes each mock as source while javac compiles
-the test. On a JVM it makes one when the test asks: an interface becomes a
-`Proxy`, and a class gets a subclass generated at that moment. One jar serves all
-three.
+Only the way a mock is made differs. A test in the browser cannot create a class
+while it runs, so for TeaVM and GWT each mock is generated when the test is
+built: a Mockatcha plugin generates it as TeaVM compiles the test, and for GWT
+an annotation processor writes it as Java source for GWT to compile. On a JVM,
+Mockatcha generates one when the test asks. Tests use no annotations: the
+processor is only how a GWT build gets its mocks. One jar serves all three.
 
 ## Write a first test
 

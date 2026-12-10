@@ -97,10 +97,10 @@ carries Mockatcha's Java sources, its GWT module, and an annotation processor.
 
 ## 2. Compile for GWT
 
-GWT has no reflection, so a mock must exist as Java source before GWT compiles
-the test. Mockatcha's annotation processor writes one for each class passed to
-`mock` or `spy`, while javac compiles the tests. Name it for the test
-compilation, and compile for Java 17, GWT's language level:
+A GWT test cannot create a class while it runs, so each mock must exist as Java
+source before GWT compiles the test. Mockatcha's annotation processor writes one
+for each class passed to `mock` or `spy` when the tests are compiled. Name it for
+the test compilation, and compile for Java 17, GWT's language level:
 
 ```xml
 <properties>

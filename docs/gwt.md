@@ -10,10 +10,10 @@ and Mockatcha to JavaScript, and the test runs in a real browser. The JVM only
 compiles the test, serves the page and collects the results, as TeaVM's JUnit
 runner does.
 
-GWT, like TeaVM, compiles the whole program ahead of time and has no
-reflection, so each mock must exist as source before GWT compiles the test.
-Mockatcha's annotation processor writes it. It reads the test code while javac
-compiles it and writes a class for each type named in a `mock` or `spy` call.
+A GWT test, like a TeaVM test, cannot create a class while it runs, and GWT
+compiles only Java source. So Mockatcha's annotation processor writes each mock
+as source when the tests are compiled, one for each type named in a `mock` or
+`spy` call, and GWT compiles the mocks with the test.
 
 ## One jar for every runtime
 

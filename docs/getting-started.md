@@ -23,8 +23,8 @@ Sarto Edge's `MiniflareTestRunner` uses this to test edge services in Miniflare.
 
 ## How a mock is made
 
-TeaVM compiles the complete program ahead of time, so Mockatcha generates each
-mock while TeaVM compiles the test. This leads to two rules there:
+A TeaVM test cannot create a class while it runs, so a Mockatcha plugin for TeaVM
+generates each mock while TeaVM compiles the test. This leads to two rules there:
 
 - Pass a class literal, such as `mock(ProfileRepository.class)`. Mockatcha
   generates mocks only for the types named this way, so a build carries the mocks
