@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Carl Stainton
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!-- The core, BDD and example suites, compiled by GWT. -->
+<module>
+  <inherits name="io.instanto.mockatcha.bdd.MockatchaBdd"/>
+
+  <source path="">
+    <include name="*.java"/>
+    <include name="bdd/*.java"/>
+    <include name="examples/*.java"/>
+    <!-- As in the GWT modules: JUnit 4 rules, and what the tests leave out under GWT. -->
+    <exclude name="MockatchaRule.java"/>
+    <exclude name="StrictTest.java"/>
+    <exclude name="JvmMocksTest.java"/>
+    <exclude name="MockatchaRuleLifecycleTest.java"/>
+    <exclude name="StrictTestBaseTeaVmTest.java"/>
+    <exclude name="examples/MockatchaRuleTeaVmTest.java"/>
+    <exclude name="examples/TimesheetRuleTest.java"/>
+    <exclude name="examples/Sparkline*.java"/>
+  </source>
+
+  <!-- JUnit 4's assertions, which GWT has no source for. -->
+  <super-source path="junit-super"/>
+</module>

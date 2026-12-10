@@ -7,6 +7,7 @@ package io.instanto.mockatcha.bdd;
 
 import static io.instanto.mockatcha.ArgumentMatchers.argThat;
 
+import io.instanto.mockatcha.internal.Platform;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,7 +15,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Pattern;
+import java.util.function.Predicate;
 
 /**
  * Argument matchers for strings, collections, maps, and runtime types.
@@ -38,9 +39,10 @@ public final class BddMatchers {
 
   /** Matches a string with a regular expression, anywhere within it. */
   public static String stringMatching(String regularExpression) {
-    Pattern pattern = Pattern.compile(Objects.requireNonNull(regularExpression, "regex"));
+    Predicate<CharSequence> found =
+        Platform.finder(Objects.requireNonNull(regularExpression, "regex"));
     argThat(
-        argument -> argument instanceof String string && pattern.matcher(string).find(),
+        argument -> argument instanceof String string && found.test(string),
         "stringMatching(\"" + regularExpression + "\")");
     return null;
   }
@@ -50,14 +52,14 @@ public final class BddMatchers {
    * allowed.
    */
   public static <T> T containing(Object... items) {
-    Object[] wanted = items.clone();
+    Object[] wanted = Arrays.copyOf(items, items.length);
     return argThat(
         argument -> containsAll(argument, wanted), "containing(" + Arrays.toString(wanted) + ")");
   }
 
   /** Matches an array or collection holding exactly these items, in any order. */
   public static <T> T containingExactly(Object... items) {
-    Object[] wanted = items.clone();
+    Object[] wanted = Arrays.copyOf(items, items.length);
     return argThat(
         argument -> containsExactly(argument, wanted),
         "containingExactly(" + Arrays.toString(wanted) + ")");
@@ -66,7 +68,8 @@ public final class BddMatchers {
   /** Matches a value of this type. */
   public static <T> T instanceOf(Class<?> type) {
     Objects.requireNonNull(type, "type");
-    return argThat(type::isInstance, "instanceOf(" + type.getName() + ")");
+    return argThat(
+        argument -> Platform.isInstance(type, argument), "instanceOf(" + type.getName() + ")");
   }
 
   /** Matches a map that contains this entry, whatever else it holds. */

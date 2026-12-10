@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright 2026 Carl Stainton
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Mockatcha's BDD scenarios, expectations and matchers for GWT tests. -->
+<module>
+  <inherits name="io.instanto.mockatcha.Mockatcha"/>
+
+  <source path="">
+    <include name="*.java"/>
+    <include name="internal/*.java"/>
+  </source>
+
+  <!-- Replaces the shared BddPlatform, whose JVM and TeaVM bodies GWT cannot compile. -->
+  <super-source path="gwt-super"/>
+</module>

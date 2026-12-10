@@ -5,6 +5,7 @@
  */
 package io.instanto.mockatcha;
 
+import io.instanto.mockatcha.internal.GwtIncompatible;
 import org.junit.After;
 import org.junit.Before;
 
@@ -24,6 +25,7 @@ import org.junit.Before;
  * inherited {@code @Before} and {@code @After} methods. Do not combine it with {@link
  * MockatchaRule}.
  */
+@GwtIncompatible
 public abstract class StrictTest {
 
   private MockatchaSession session;

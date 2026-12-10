@@ -54,7 +54,13 @@ public final class MockRuntime {
   private static final String METHOD_NAME_PARAM = "methodName";
 
   private static Scope scope() {
-    return SCOPE.get();
+    Scope scope = SCOPE.get();
+    if (scope == null) {
+      // GWT's ThreadLocal forgets its initial value on remove(), so make the next one here.
+      scope = new Scope();
+      SCOPE.set(scope);
+    }
+    return scope;
   }
 
   private MockRuntime() {}
@@ -90,8 +96,8 @@ public final class MockRuntime {
   /**
    * Reports whether a generated method should hand this call to the real object.
    *
-   * <p>A mock has no delegate, so an unstubbed call on one is where strict scope().stubbing looks
-   * for a stub that was meant for it.
+   * <p>A mock has no delegate, so an unstubbed call on one is where strict stubbing looks for a
+   * stub that was meant for it.
    */
   public static boolean callsReal(
       MockState state, String method, Object[] arguments, Object dispatchResult, Object delegate) {
@@ -183,7 +189,7 @@ public final class MockRuntime {
     Scope scope = scope();
     SessionContext closing = scope.session;
     if (closing == null || closing.token != token) {
-      throw new IllegalStateException("This Mockatcha scope().session is not active");
+      throw new IllegalStateException("This Mockatcha session is not active");
     }
     scope.session = null;
     scope.strictStubs = closing.previousStrictStubs;
@@ -501,12 +507,12 @@ public final class MockRuntime {
             + ". A matcher belongs inside a call on a mock, as in verify(mock).save(any()).");
   }
 
-  /** Records that a scope().verification accounted for these calls. */
+  /** Records that a verification accounted for these calls. */
   public static void markVerified(Object mock, List<Invocation> matched) {
     requireState(mock).markVerified(matched);
   }
 
-  /** Fails when any call on these mocks has not been accounted for by a scope().verification. */
+  /** Fails when any call on these mocks has not been accounted for by a verification. */
   public static void verifyNoMoreInteractions(Object... mocks) {
     for (Object mock : mocks) {
       List<Invocation> remaining = requireState(mock).unverified();

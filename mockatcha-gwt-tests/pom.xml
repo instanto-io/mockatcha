@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.instanto</groupId>
+    <artifactId>mockatcha</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>mockatcha-gwt-tests</artifactId>
+  <name>Mockatcha GWT Tests</name>
+  <description>
+    Runs the core, BDD and example test suites compiled by GWT, as a GWT consumer would use
+    Mockatcha.
+  </description>
+
+  <properties>
+    <!-- Verification only; a GWT consumer uses mockatcha-core and mockatcha-bdd. -->
+    <maven.deploy.skip>true</maven.deploy.skip>
+    <gwt.tests.work>${project.build.directory}/gwt</gwt.tests.work>
+    <!-- The browser the GWT tests run in; Selenium Manager finds or downloads it. The same
+         switch that sends the TeaVM tests to Firefox sends these there too. -->
+    <gwt.browser>chrome</gwt.browser>
+    <!-- -Dgwt.runStyle=HtmlUnit runs them without a browser. -->
+    <gwt.runStyle>io.instanto.mockatcha.gwt.HeadlessBrowser:${gwt.browser}</gwt.runStyle>
+  </properties>
+
+  <profiles>
+    <profile>
+      <id>firefox</id>
+      <activation>
+        <property>
+          <name>mockatcha.test.browser</name>
+          <value>browser-firefox</value>
+        </property>
+      </activation>
+      <properties>
+        <gwt.browser>firefox</gwt.browser>
+      </properties>
+    </profile>
+  </profiles>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.instanto</groupId>
+      <artifactId>mockatcha-core</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.instanto</groupId>
+      <artifactId>mockatcha-bdd</artifactId>
+      <version>${project.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.gwtproject</groupId>
+      <artifactId>gwt-user</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.gwtproject</groupId>
+      <artifactId>gwt-dev</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-chrome-driver</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.seleniumhq.selenium</groupId>
+      <artifactId>selenium-firefox-driver</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <!-- The shared tests name TeaVM's runner in @RunWith; only its annotations are read here. -->
+      <groupId>org.teavm</groupId>
+      <artifactId>teavm-junit</artifactId>
+      <scope>test</scope>
+      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <!-- The suites run here are the other modules' own tests, unchanged. -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>add-shared-tests</id>
+            <phase>generate-test-sources</phase>
+            <goals><goal>add-test-source</goal></goals>
+            <configuration>
+              <sources>
+                <source>../mockatcha-core/src/test/java</source>
+                <source>../mockatcha-bdd/src/test/java</source>
+                <source>../mockatcha-examples/src/main/java</source>
+                <source>../mockatcha-examples/src/test/java</source>
+              </sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>default-testCompile</id>
+            <configuration>
+              <!-- GWT's language level and JDK emulation: mocks of JDK types match what GWT has. -->
+              <release>17</release>
+              <annotationProcessors>
+                <!-- What a GWT consumer names: Mockatcha's own processor. -->
+                <annotationProcessor>io.instanto.mockatcha.gwt.processor.MockatchaProcessor</annotationProcessor>
+                <!-- This module's: a GWTTestCase for each JUnit 4 test class. -->
+                <annotationProcessor>io.instanto.mockatcha.gwttests.GwtTestCaseProcessor</annotationProcessor>
+              </annotationProcessors>
+              <testExcludes>
+                <!-- JVM-only, TeaVM-only, JUnit 4 rules, and TeaVM's canvas API. -->
+                <testExclude>**/teavm/**</testExclude>
+                <testExclude>**/gwt/processor/**</testExclude>
+                <testExclude>**/gwt/HeadlessBrowserTest.java</testExclude>
+                <testExclude>**/JvmMocksTest.java</testExclude>
+                <testExclude>**/MockatchaRuleLifecycleTest.java</testExclude>
+                <testExclude>**/StrictTestBaseTeaVmTest.java</testExclude>
+                <testExclude>**/MockatchaRuleTeaVmTest.java</testExclude>
+                <testExclude>**/TimesheetRuleTest.java</testExclude>
+                <testExclude>**/Sparkline.java</testExclude>
+                <testExclude>**/SparklineTest.java</testExclude>
+              </testExcludes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes>
+            <!-- The other modules' suites, through the test cases GwtTestCaseProcessor writes. -->
+            <include>**/*_Gwt.java</include>
+            <!-- This module's own GWT tests. -->
+            <include>**/Gwt*Test.java</include>
+          </includes>
+          <!-- GWT reads the tests' sources from the class path. -->
+          <additionalClasspathElements>
+            <additionalClasspathElement>${project.basedir}/src/test/java</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../mockatcha-core/src/test/java</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../mockatcha-bdd/src/test/java</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../mockatcha-examples/src/main/java</additionalClasspathElement>
+            <additionalClasspathElement>${project.basedir}/../mockatcha-examples/src/test/java</additionalClasspathElement>
+            <additionalClasspathElement>${project.build.directory}/generated-test-sources/test-annotations</additionalClasspathElement>
+          </additionalClasspathElements>
+          <useSystemClassLoader>false</useSystemClassLoader>
+          <environmentVariables>
+            <!-- Selenium Manager, which finds the browser, otherwise sends the Selenium project
+                 anonymous usage statistics. -->
+            <SE_AVOID_STATS>true</SE_AVOID_STATS>
+          </environmentVariables>
+          <argLine>-Xmx2g</argLine>
+          <systemPropertyVariables>
+            <gwt.args>-runStyle ${gwt.runStyle} -sourceLevel 17 -strict -logLevel WARN -war ${gwt.tests.work}/www -workDir ${gwt.tests.work}/work -gen ${gwt.tests.work}/gen</gwt.args>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

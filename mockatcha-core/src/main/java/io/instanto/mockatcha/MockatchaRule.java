@@ -5,6 +5,7 @@
  */
 package io.instanto.mockatcha;
 
+import io.instanto.mockatcha.internal.GwtIncompatible;
 import org.junit.rules.TestRule;
 import org.junit.runner.Description;
 import org.junit.runners.model.Statement;
@@ -21,6 +22,7 @@ import org.junit.runners.model.Statement;
  * releases its mocks. TeaVM tests need {@code instanto-teavm-extensions} for rule support. {@link
  * StrictTest} is the fallback when that support cannot be installed; do not use both.
  */
+@GwtIncompatible
 public final class MockatchaRule implements TestRule {
 
   private boolean strict = true;

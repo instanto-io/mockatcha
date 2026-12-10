@@ -6,13 +6,15 @@
 package io.instanto.mockatcha.bdd;
 
 import io.instanto.mockatcha.Mockatcha;
+import io.instanto.mockatcha.internal.GwtIncompatible;
+import io.instanto.mockatcha.internal.Platform;
 import io.instanto.mockatcha.spi.MockAccess;
 import java.lang.reflect.Array;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Pattern;
+import java.util.function.Predicate;
 
 /**
  * Fluent Jasmine-style expectation on any value or mock.
@@ -135,7 +137,7 @@ public class ValueExpectation<T> {
   /** Expects the value to be an instance of {@code expectedType}. */
   public ValueExpectation<T> toBeInstanceOf(Class<?> expectedType) {
     Objects.requireNonNull(expectedType, "expectedType");
-    boolean instance = actual != null && expectedType.isInstance(actual);
+    boolean instance = actual != null && Platform.isInstance(expectedType, actual);
     if (!inverted && !instance) {
       String actualType = actual == null ? "null" : actual.getClass().getName();
       throw new AssertionError(
@@ -204,25 +206,33 @@ public class ValueExpectation<T> {
   /** Expects a string to match a regular expression. */
   public ValueExpectation<T> toMatch(String regex) {
     Objects.requireNonNull(regex, "regex");
-    return toMatch(Pattern.compile(regex));
+    return expectFound(Platform.finder(regex), regex);
   }
 
-  /** Expects a string to match a compiled regular expression {@link Pattern}. */
-  public ValueExpectation<T> toMatch(Pattern pattern) {
+  /**
+   * Expects a string to match a compiled regular expression {@link java.util.regex.Pattern}.
+   *
+   * <p>Not available under GWT, which has no {@code java.util.regex}; use {@link #toMatch(String)}
+   * there.
+   */
+  @GwtIncompatible
+  public ValueExpectation<T> toMatch(java.util.regex.Pattern pattern) {
     Objects.requireNonNull(pattern, "pattern");
+    return expectFound(text -> pattern.matcher(text).find(), pattern.pattern());
+  }
+
+  private ValueExpectation<T> expectFound(Predicate<CharSequence> found, String regex) {
     if (!(actual instanceof CharSequence text)) {
       throw new IllegalArgumentException(
           "toMatch() requires a CharSequence, but got: "
               + (actual == null ? "null" : actual.getClass().getName()));
     }
-    boolean matches = pattern.matcher(text).find();
+    boolean matches = found.test(text);
     if (!inverted && !matches) {
-      throw new AssertionError(
-          "Expected \"" + text + "\" to match pattern /" + pattern.pattern() + "/");
+      throw new AssertionError("Expected \"" + text + "\" to match pattern /" + regex + "/");
     }
     if (inverted && matches) {
-      throw new AssertionError(
-          "Expected \"" + text + "\" not to match pattern /" + pattern.pattern() + "/");
+      throw new AssertionError("Expected \"" + text + "\" not to match pattern /" + regex + "/");
     }
     return this;
   }

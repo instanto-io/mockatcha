@@ -6,6 +6,7 @@
 package io.instanto.mockatcha;
 
 import io.instanto.mockatcha.internal.MockRuntime;
+import io.instanto.mockatcha.internal.Platform;
 import java.util.Objects;
 
 /**
@@ -25,51 +26,52 @@ public final class ArgumentMatchers {
   /** Matches a non-null value assignable to this type. */
   public static <T> T any(Class<T> type) {
     Objects.requireNonNull(type, "type");
-    return argThat(type::isInstance, "any(" + type.getName() + ".class)");
+    return argThat(
+        argument -> Platform.isInstance(type, argument), "any(" + type.getName() + ".class)");
   }
 
   public static boolean anyBoolean() {
-    argThat(Boolean.class::isInstance, "anyBoolean()");
+    argThat(argument -> argument instanceof Boolean, "anyBoolean()");
     return false;
   }
 
   public static byte anyByte() {
-    argThat(Byte.class::isInstance, "anyByte()");
+    argThat(argument -> argument instanceof Byte, "anyByte()");
     return 0;
   }
 
   public static short anyShort() {
-    argThat(Short.class::isInstance, "anyShort()");
+    argThat(argument -> argument instanceof Short, "anyShort()");
     return 0;
   }
 
   public static char anyChar() {
-    argThat(Character.class::isInstance, "anyChar()");
+    argThat(argument -> argument instanceof Character, "anyChar()");
     return '\0';
   }
 
   public static int anyInt() {
-    argThat(Integer.class::isInstance, "anyInt()");
+    argThat(argument -> argument instanceof Integer, "anyInt()");
     return 0;
   }
 
   public static long anyLong() {
-    argThat(Long.class::isInstance, "anyLong()");
+    argThat(argument -> argument instanceof Long, "anyLong()");
     return 0L;
   }
 
   public static float anyFloat() {
-    argThat(Float.class::isInstance, "anyFloat()");
+    argThat(argument -> argument instanceof Float, "anyFloat()");
     return 0F;
   }
 
   public static double anyDouble() {
-    argThat(Double.class::isInstance, "anyDouble()");
+    argThat(argument -> argument instanceof Double, "anyDouble()");
     return 0D;
   }
 
   public static String anyString() {
-    argThat(String.class::isInstance, "anyString()");
+    argThat(argument -> argument instanceof String, "anyString()");
     return null;
   }
 
@@ -77,7 +79,7 @@ public final class ArgumentMatchers {
   public static <T> T nullable(Class<T> type) {
     Objects.requireNonNull(type, "type");
     return argThat(
-        argument -> argument == null || type.isInstance(argument),
+        argument -> argument == null || Platform.isInstance(type, argument),
         "nullable(" + type.getName() + ".class)");
   }
 

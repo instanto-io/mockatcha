@@ -9,23 +9,13 @@ import io.instanto.mockatcha.internal.CountingMode;
 import io.instanto.mockatcha.internal.InOrderImpl;
 import io.instanto.mockatcha.internal.LenientStubberImpl;
 import io.instanto.mockatcha.internal.MockRuntime;
+import io.instanto.mockatcha.internal.Platform;
 import io.instanto.mockatcha.internal.StubberImpl;
-import io.instanto.mockatcha.jvm.JvmMocks;
-import io.instanto.mockatcha.teavm.TeaVmMocks;
-import org.teavm.interop.PlatformMarker;
 
 /** Entry point for mocking on the JVM and in TeaVM, following Mockito's API. */
-@SuppressWarnings("java:S2583") // onTeaVm() is substituted by TeaVM compiler at AOT time
 public final class Mockatcha {
 
   private Mockatcha() {}
-
-  // TeaVM replaces this call with true and removes the JVM branches that follow it before it
-  // analyses dependencies, so the JVM mock factory never reaches a TeaVM build.
-  @PlatformMarker
-  private static boolean onTeaVm() {
-    return false;
-  }
 
   /**
    * Generates a mock implementation of an interface or an ordinary class.
@@ -35,18 +25,12 @@ public final class Mockatcha {
    * behaviour.
    */
   public static <T> T mock(Class<T> type) {
-    if (onTeaVm()) {
-      return TeaVmMocks.mock(type);
-    }
-    return JvmMocks.mock(type);
+    return Platform.mock(type);
   }
 
   /** Generates a mock whose name is used in diagnostics. */
   public static <T> T mock(Class<T> type, String name) {
-    if (onTeaVm()) {
-      return TeaVmMocks.mock(type, name);
-    }
-    return JvmMocks.mock(type, name);
+    return Platform.mock(type, name);
   }
 
   /**
@@ -56,18 +40,12 @@ public final class Mockatcha {
    * on itself reaches the delegate rather than the spy.
    */
   public static <T> T spy(Class<T> type, T delegate) {
-    if (onTeaVm()) {
-      return TeaVmMocks.spy(type, delegate);
-    }
-    return JvmMocks.spy(type, delegate);
+    return Platform.spy(type, delegate);
   }
 
   /** Generates a named spy whose name is used in diagnostics. */
   public static <T> T spy(Class<T> type, T delegate, String name) {
-    if (onTeaVm()) {
-      return TeaVmMocks.spy(type, delegate, name);
-    }
-    return JvmMocks.spy(type, delegate, name);
+    return Platform.spy(type, delegate, name);
   }
 
   /**
