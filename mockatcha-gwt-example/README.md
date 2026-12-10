@@ -198,9 +198,9 @@ On a CI agent:
   for the tests, wherever they run.
 - To use one particular browser installation, name it after the kind:
   `HeadlessBrowser:chrome=/opt/chromium/chrome`.
-- Chrome will not start as root with its sandbox on, and many CI containers run
-  as root. There `HeadlessBrowser` starts Chrome with `--no-sandbox`; elsewhere
-  the sandbox stays on.
+- Chrome's sandbox cannot start in an unprivileged container, as on many CI
+  agents. There Chrome exits at once, and `HeadlessBrowser` starts it again with
+  `--no-sandbox`, logging a warning. Where the sandbox works, it stays on.
 
 `-runStyle HtmlUnit` runs the tests in GWT's built-in HtmlUnit instead, with no
 browser at all. HtmlUnit imitates a browser on the JVM, so it is a quick check,

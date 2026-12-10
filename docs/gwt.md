@@ -167,9 +167,10 @@ downloads one into `~/.cache/selenium`; cache that directory between CI jobs.
 `SE_OFFLINE=true` keeps it from using the network once the cache is filled, and
 `SE_AVOID_STATS=true` stops the anonymous usage statistics it otherwise sends to
 the Selenium project. To use one particular installation, name it after the
-kind: `HeadlessBrowser:chrome=/opt/chromium/chrome`. Chrome will not start as
-root with its sandbox on, as in many CI containers, so when the tests run as
-root `HeadlessBrowser` starts Chrome with `--no-sandbox`.
+kind: `HeadlessBrowser:chrome=/opt/chromium/chrome`. Chrome's sandbox cannot start in an
+unprivileged container, as on many CI agents, and Chrome then exits at once;
+`HeadlessBrowser` starts it again with `--no-sandbox` and logs a warning. Where
+the sandbox works, it stays on.
 
 `-runStyle HtmlUnit` runs the tests in GWT's built-in HtmlUnit, with no browser
 to install. HtmlUnit is a JVM imitation of a browser, so it is a quick check,

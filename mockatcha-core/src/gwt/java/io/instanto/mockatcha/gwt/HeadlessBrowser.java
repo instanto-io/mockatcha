@@ -12,6 +12,9 @@ import com.google.gwt.junit.RunStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import org.openqa.selenium.SessionNotCreatedException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -37,8 +40,9 @@ import org.openqa.selenium.remote.AbstractDriverOptions;
  * executable after the kind: {@code chrome=/opt/chromium/chrome}. Chrome covers other Chromium
  * browsers given that way.
  *
- * <p>Chrome will not start as root with its sandbox on, as in many CI containers, so when the
- * tests run as root Chrome is started with {@code --no-sandbox}. Otherwise its sandbox stays on.
+ * <p>Chrome starts with its sandbox on. Where the sandbox cannot start, as in an unprivileged
+ * container on many CI agents, Chrome exits at once; it is then started again with {@code
+ * --no-sandbox}, and a warning says so.
  *
  * <p>Each browser is a new headless session with an empty profile, closed when the run ends.
  * Separate browsers with commas to run the tests in each. This needs Selenium's Chrome and Firefox
@@ -53,10 +57,9 @@ public final class HeadlessBrowser extends RunStyle {
   enum Kind {
     CHROME("chrome") {
       @Override
-      AbstractDriverOptions<?> options(String binary, boolean asRoot) {
+      AbstractDriverOptions<?> options(String binary, boolean sandboxed) {
         ChromeOptions options = new ChromeOptions().addArguments("--headless=new");
-        if (asRoot) {
-          // Chrome refuses to start as root with its sandbox on.
+        if (!sandboxed) {
           options.addArguments("--no-sandbox");
         }
         if (binary != null) {
@@ -69,10 +72,15 @@ public final class HeadlessBrowser extends RunStyle {
       WebDriver start(AbstractDriverOptions<?> options) {
         return new ChromeDriver((ChromeOptions) options);
       }
+
+      @Override
+      boolean canRunWithoutSandbox() {
+        return true;
+      }
     },
     FIREFOX("firefox") {
       @Override
-      AbstractDriverOptions<?> options(String binary, boolean asRoot) {
+      AbstractDriverOptions<?> options(String binary, boolean sandboxed) {
         FirefoxOptions options = new FirefoxOptions().addArguments("-headless");
         if (binary != null) {
           options.setBinary(binary);
@@ -92,9 +100,14 @@ public final class HeadlessBrowser extends RunStyle {
       this.id = id;
     }
 
-    abstract AbstractDriverOptions<?> options(String binary, boolean asRoot);
+    abstract AbstractDriverOptions<?> options(String binary, boolean sandboxed);
 
     abstract WebDriver start(AbstractDriverOptions<?> options);
+
+    /** Whether the browser can be started again with its sandbox off when it cannot start. */
+    boolean canRunWithoutSandbox() {
+      return false;
+    }
 
     static Kind named(String id) {
       for (Kind kind : values()) {
@@ -136,12 +149,32 @@ public final class HeadlessBrowser extends RunStyle {
       return browsers;
     }
 
-    AbstractDriverOptions<?> options() {
-      return options("root".equals(System.getProperty("user.name")));
+    AbstractDriverOptions<?> options(boolean sandboxed) {
+      return kind.options(binary, sandboxed);
     }
 
-    AbstractDriverOptions<?> options(boolean asRoot) {
-      return kind.options(binary, asRoot);
+    /**
+     * Starts the browser with its sandbox on and, if that session cannot be created, starts it
+     * once more without the sandbox, after telling {@code warn}. A second failure carries the
+     * first.
+     */
+    WebDriver start(
+        Function<AbstractDriverOptions<?>, WebDriver> starter,
+        Consumer<SessionNotCreatedException> warn) {
+      try {
+        return starter.apply(options(true));
+      } catch (SessionNotCreatedException sandboxed) {
+        if (!kind.canRunWithoutSandbox()) {
+          throw sandboxed;
+        }
+        warn.accept(sandboxed);
+        try {
+          return starter.apply(options(false));
+        } catch (WebDriverException unsandboxed) {
+          unsandboxed.addSuppressed(sandboxed);
+          throw unsandboxed;
+        }
+      }
     }
 
     @Override
@@ -176,7 +209,16 @@ public final class HeadlessBrowser extends RunStyle {
     for (Browser browser : browsers) {
       WebDriver driver;
       try {
-        driver = browser.kind().start(browser.options());
+        driver =
+            browser.start(
+                browser.kind()::start,
+                sandboxed ->
+                    getLogger()
+                        .log(
+                            TreeLogger.WARN,
+                            browser
+                                + " could not start with its sandbox, as in an unprivileged"
+                                + " container; starting it again with --no-sandbox"));
       } catch (WebDriverException failure) {
         getLogger().log(TreeLogger.ERROR, "Could not start " + browser, failure);
         throw new UnableToCompleteException();
