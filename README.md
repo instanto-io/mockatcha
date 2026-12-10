@@ -9,8 +9,7 @@ Only the way a mock is made differs. A test in the browser cannot create a class
 while it runs, so for TeaVM and GWT each mock is generated when the test is
 built: a Mockatcha plugin generates it as TeaVM compiles the test, and for GWT
 an annotation processor writes it as Java source for GWT to compile. On a JVM,
-Mockatcha generates one when the test asks. Tests use no annotations: the
-processor is only how a GWT build gets its mocks. One jar serves all three.
+Mockatcha generates one when the test asks. One jar serves all three.
 
 ## Write a first test
 
