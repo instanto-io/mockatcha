@@ -22,6 +22,11 @@
             <scope>test</scope>
         </dependency>
     <dependency>
+      <!-- Instanto's TeaVM class-library fixes, for every TeaVM build that compiles Mockatcha in. -->
+      <groupId>io.instanto</groupId>
+      <artifactId>instanto-teavm-classlib</artifactId>
+    </dependency>
+    <dependency>
       <!-- Writes the subclass used to mock a class on the JVM; TeaVM generates its own. -->
       <groupId>org.ow2.asm</groupId>
       <artifactId>asm</artifactId>
